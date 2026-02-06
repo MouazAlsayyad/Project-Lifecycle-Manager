@@ -1,0 +1,336 @@
+Project Lifecycle Management – From Agreement to Execution
+Document Control
+SOP Number: PLM-001
+Version: 1.0
+Effective Date: February 6, 2026
+Review Date: February 6, 2027
+Approved By: [Name, Title]
+
+1. Purpose
+This Standard Operating Procedure establishes a comprehensive framework for managing the complete project lifecycle within the Vision platform, from initial client agreement through project execution and financial settlement. It ensures consistency in project delivery, financial transparency, accurate resource allocation with historical price locking, and professional stakeholder communication using a Stripe-inspired interface design.
+
+2. Scope
+Applicable To:
+This procedure applies to all administrative staff, project management team members, accounting and finance department personnel, human resources staff responsible for resource allocation, procurement and supply chain team members, and all client-facing personnel using the Vision system.
+System Coverage:
+The procedure covers the Vision Platform as the primary project management system, materials and services price management, role-based access control configurations, and historical cost tracking with price lock mechanism.
+
+3. Definitions and Acronyms
+Agreement (Deal) refers to the preliminary contractual stage where project scope, terms, deliverables, and pricing are negotiated and documented.
+Project is the execution phase following agreement approval, where work progress, resource allocation, and costs are actively tracked.
+Milestone represents a significant checkpoint or deliverable within a project timeline, typically associated with payment terms.
+RBAC stands for Role-Based Access Control, which is a security approach that restricts system access based on user roles and responsibilities.
+TRN means Tax Registration Number, a unique identifier assigned to businesses for tax purposes.
+Resource Allocation is the process of assigning and distributing human and material resources across projects.
+Cost Attribution describes the methodology for distributing employee costs across multiple projects based on contribution percentages.
+Price Lock is the mechanism that captures and freezes item or service prices at the moment of project approval, protecting the project budget from future price fluctuations.
+Master Price List is the centralized database of current prices for all materials, services, and resources that can be updated independently.
+Historical Cost Record represents the immutable record of prices that were locked at project approval time.
+Supplier-Specific Pricing refers to different prices for the same item based on the supplier or vendor providing it.
+
+4. Roles and Responsibilities
+4.1 Project Manager
+The Project Manager is responsible for creating and configuring agreements in the Deals module. They select items and services from the Master Price List during agreement creation and monitor project progress and milestone completion. Project Managers approve resource allocation and time tracking, generate client-facing reports and communications, and ensure projects stay on schedule and within budget.
+4.2 Finance and Accounting Team
+The Finance and Accounting Team configures payment milestones and financial structures. They process invoices and payment collections, monitor project profitability and cost allocation, and maintain financial compliance and audit trails. The team reconciles locked costs versus current market prices for financial reporting and ensures accurate financial documentation.
+4.3 Procurement Team
+The Procurement Team maintains the Master Price List with current market prices and updates item prices from different suppliers. They document price change reasons and effective dates, negotiate supplier contracts and pricing agreements, and create and manage supplier profiles with specific pricing structures.
+4.4 Human Resources
+Human Resources maintains employee cost data and salary information. They validate resource allocation percentages, update employee availability and capacity planning, and ensure proper distribution of personnel across projects.
+4.5 System Administrator
+The System Administrator configures role-based permissions and access controls. They maintain company branding and the Stripe-inspired UI design, ensure data security and backup protocols, implement the price lock mechanism and historical cost tracking, and monitor system performance and user experience.
+
+5. Procedure
+5.1 User Interface Design – Stripe-Inspired Experience
+5.1.1 Design Philosophy
+The Vision platform shall adopt a clean, modern interface inspired by Stripe's design principles to provide users with an intuitive and professional experience.
+Visual Elements:
+The interface emphasizes clean white space with generous padding and margins to reduce visual clutter. Typography follows a clear hierarchy using sans-serif fonts such as Inter, Helvetica, or similar professional typefaces. Primary headings are displayed at 24 to 28 pixels in bold weight, section headings at 18 to 20 pixels in semi-bold weight, and body text at 14 to 16 pixels in regular weight.
+The color palette uses blue (approximately #0066FF or similar) for primary actions, green (#00D924) for success states, amber (#FDB022) for warning states, and red (#FF3B30) for error states. Neutral grays are used for backgrounds and borders to maintain a clean, professional appearance.
+The layout follows a card-based structure where information is grouped in distinct cards with subtle shadows. All spacing decisions follow an 8-pixel grid system for consistency across the entire platform.
+5.1.2 Navigation Structure
+The top navigation bar displays the company logo on the left, followed by main navigation items including Deals, Projects, Clients, Resources, Reports, and Settings. The user avatar with a dropdown menu appears on the right side.
+The sidebar navigation is contextual and collapses on mobile and tablet devices. Icons are paired with labels, active states are clearly indicated, and smooth transitions enhance the user experience.
+5.1.3 Dashboard Layout
+The dashboard greets users with "Good morning" followed by their name and displays the current date and time in the top right corner. Below this, three prominent cards display key metrics: Active Projects showing the count with a weekly change indicator, Total Revenue displaying the amount with month-over-month percentage change, and Overdue Milestones with a count and a link to view details.
+A Recent Activity section shows the latest system events with timestamps, such as project milestone completions, deal status changes, and invoice payments. Each activity is marked with a bullet point and includes time indicators like "2 hours ago" or "Today 9:15 AM."
+The Active Projects section displays a list of current projects with columns showing Project Name, Client, Progress (displayed as a visual progress bar), Budget amount, and Status indicator showing whether projects are on track or at risk.
+5.1.4 Forms and Input Design
+All forms throughout the platform follow Stripe's clean input style. Forms use either floating labels or labels positioned above input fields. Clear focus states are indicated with blue borders when users click into a field. Inline validation provides helpful error messages immediately as users complete fields. Autosave indicators show when changes are being saved automatically. Large, accessible buttons clearly communicate the action being taken.
+5.1.5 Data Tables
+Data tables feature sortable columns with clear visual indicators showing the current sort direction. Search and filter options are always visible at the top of tables. Large datasets use either pagination or infinite scroll depending on the context. Hover states reveal row actions without cluttering the interface. Export options are clearly presented for users who need to download data.
+
+5.2 Master Price List Management
+5.2.1 Creating the Master Price List
+To begin managing prices, navigate to Resources, then select Master Price List. Click the "Add New Item" button to create entries for various resources. These can include materials such as concrete, steel, lumber, or paint; services like consulting hours, installation, or maintenance; equipment rental; software licenses; or subcontractor services.
+5.2.2 Item Configuration
+For each item added to the Master Price List, several fields must be completed to ensure accurate tracking and pricing.
+Basic Information:
+Begin by entering an Item Code, which serves as a unique identifier such as MAT-001 for materials or SRV-045 for services. Provide a clear, descriptive Item Name that will be easily recognizable. Select a Category to classify the item for easy filtering, choosing from options like Material, Service, Equipment, or other relevant categories. Specify the Unit of Measure, which could be Each, kg, m², hours, license, or any other appropriate unit. Finally, include a detailed Description with specifications to help users understand exactly what the item is.
+Pricing Structure:
+Enter the Base Price, which represents the current standard price for the item. Select the appropriate Currency (the system can support multiple currencies). Choose the applicable Tax Category: taxable, tax-exempt, or a specific rate. Record the Effective Date when this price became active. The system automatically maintains Price History, storing all historical prices with their corresponding dates for future reference.
+5.2.3 Supplier-Specific Pricing
+Many items have different prices depending on which supplier provides them. This is a crucial feature for accurate project costing.
+Within the item record, navigate to the "Supplier Pricing" tab and click "Add Supplier Price" to configure supplier-specific details.
+Example Configuration:
+For an item such as Steel Rebar 12mm, you might have three different suppliers. Supplier A, Metro Steel Co., charges $450 per ton with a 3-day lead time and a minimum order of 5 tons. This is marked as the preferred supplier due to best quality. Supplier B, National Materials Ltd., offers the same item at $425 per ton but requires a 7-day lead time and a minimum order of 10 tons. The lower price comes with longer delivery. Supplier C, BuildMart Wholesale, charges $480 per ton but can deliver in just 1 day with a minimum order of only 1 ton, making them the premium option for quick delivery needs.
+Default Supplier Selection:
+You can mark one supplier as "Preferred" for automatic selection in agreements. The system can also suggest the lowest cost option or the fastest delivery based on project requirements.
+5.2.4 Price Updates and Version Control
+When market prices change, it's essential to update the Master Price List while maintaining complete historical records.
+Navigate to Master Price List, select the specific item, and choose "Update Price." Enter the new price information including the new price amount, the effective date (which can be future-dated if needed), the reason for change such as market fluctuation or supplier negotiation, and attach any supporting documentation like supplier quotes or invoices.
+System Behavior:
+The system automatically saves the current price as a historical record and creates a new "current price" entry. It maintains a complete audit trail with timestamps for all changes. Most importantly, the system does NOT affect any approved projects using the old price, ensuring project budgets remain protected.
+5.2.5 Price History Tracking
+Users can view the complete price history for any item at any time. For example, viewing the history for Concrete Mix Grade 30 would show the current price of $95 per cubic meter, followed by a chronological list of previous prices.
+The price history might show that from February 1, 2026 to the present, the price has been $95 per cubic meter from supplier QuickMix, with the reason noted as "Seasonal demand increase." From December 10, 2025 to January 31, 2026, the price was $88 per cubic meter from the same supplier due to a "Winter discount promotion." Earlier, from September 1, 2025 to December 9, 2025, the price was $92 per cubic meter, adjusted for "Fuel cost."
+The system also displays which projects are using historical prices. For instance, Project Phoenix locked in the price at $88 when it was approved on December 15, 2025, while Project Atlas locked in the price at $92 when approved on October 3, 2025.
+
+5.3 Agreement (Deal) Creation with Item Selection
+5.3.1 Creating a New Agreement
+To create a new client agreement, navigate to the Deals Module and click the "Create New Deal" button, which is prominently displayed in blue following the Stripe-style design.
+Complete the agreement header with the following information: Agreement Title using the standardized naming convention CLIENT-PROJECTTYPE-YYYY, Client Selection from a dropdown with search functionality, Agreement Description using a rich text editor for detailed scope (minimum 100 words recommended), Estimated Start Date, Expected Duration, and Agreement Manager assigned as the responsible person.
+5.3.2 Adding Items and Services to Agreement
+Within the agreement, navigate to the "Items & Resources" section and click "Add Item" to begin building your project's cost structure.
+Item Selection Interface:
+A modal window opens with a search bar at the top where you can search by item name or code. Below the search, there are filters for Category (with a dropdown showing All or specific categories), Supplier (All or specific suppliers), and Sort options (by Price or other criteria).
+The interface displays available items in an expandable card format. For example, Steel Rebar 12mm with item code MAT-045 shows a current price of $450 per ton. Below the price, supplier options expand to show three choices with radio buttons: Metro Steel Co. at $450 per ton marked as Preferred with a checkmark, National Materials at $425 per ton showing "Save 5.5%", and BuildMart at $480 per ton labeled as "Fast delivery." Below the supplier selection is a Quantity field where you enter the amount needed in tons, and the Subtotal calculates automatically.
+Another example might be Concrete Mix Grade 30 with item code MAT-012, showing a current price of $95 per cubic meter with QuickMix Concrete as the only supplier. Similarly, Senior Engineer - Consulting with code SRV-023 shows a current price of $150 per hour with a quantity field for hours.
+At the bottom of the modal, a summary displays "Selected Items: 0" and "Total: $0.00" which updates in real-time as you make selections. Cancel and Add Selected Items buttons allow you to either abort or confirm your selections.
+Item Selection Process:
+To add items, select them by checking the boxes next to each item you want. For items with multiple suppliers, choose your preferred supplier by selecting the appropriate radio button. Enter the quantities needed in the quantity fields. The system calculates subtotals in real-time as you work. When finished, click "Add Selected Items" to add them to your agreement.
+Agreement Items Summary:
+Once items are added, they appear in a clean summary showing each item name, the selected supplier, quantity with unit of measure, unit price, and subtotal. For example, Steel Rebar 12mm from Metro Steel at 25 tons times $450 per ton equals $11,250. Concrete Mix from QuickMix at 150 cubic meters times $95 per cubic meter equals $14,250. Consulting Hours listed as Internal at 80 hours times $150 per hour equals $12,000.
+Below the line items, the subtotal shows $37,500, tax at 5% adds $1,875, bringing the total to $39,375.
+An important note appears at the bottom: "Note: Current market prices shown. Prices will be locked upon approval and will not change even if market prices fluctuate."
+5.3.3 Defining Milestones with Locked Costs
+Navigate to the "Milestones & Payments" tab to create project milestones. For each milestone, provide a Milestone Name, Description and deliverables, Percentage of total project value, Expected completion date, and Associated items (which can be a subset of agreement items).
+5.3.4 Agreement Status Progression
+Track the agreement through various stages using the Kanban board view. The stages include New for initial drafts where prices are still current market prices, Negotiation for agreements under discussion with clients where prices may still change, Internal Review for agreements awaiting internal approval, Pending Client Approval for agreements sent to clients for signature, and finally Approved which is the critical Price Lock Trigger Point.
+
+5.4 Price Lock Mechanism – Critical Process
+5.4.1 Understanding Price Lock
+Purpose:
+When an agreement is approved, all item prices must be captured and frozen at that exact moment. This protects the project budget from future market price fluctuations and ensures financial predictability.
+Trigger Event:
+The price lock is triggered when the agreement status is changed to "Approved" or "Confirmed."
+5.4.2 Automatic Price Lock Process
+When a user changes an agreement status to "Approved," the system follows a specific workflow to ensure prices are properly locked.
+Pre-Approval Validation:
+A confirmation dialog appears with the heading "Confirm Agreement Approval." The message states: "You are about to approve this agreement." An important warning explains: "Approving this agreement will lock all item prices at current values, create a project with frozen costs, and prevent future price changes from affecting this project."
+The dialog displays the Agreement Value of $39,375, confirms there are 3 line items, and shows the Approval Date of February 6, 2026. The user is asked "Do you want to proceed with approval?" with options to Cancel or click "Yes, Approve Agreement" to proceed.
+Price Snapshot Creation:
+Upon approval, the system creates a Historical Cost Record specifically for this agreement. For each item, the system captures the Item Code and Name, Selected Supplier and Supplier Code, Locked Unit Price, Quantity, Locked Subtotal, Approval Timestamp, the User who approved, and Currency and exchange rate if applicable.
+Database Structure for Price Lock:
+The system stores comprehensive information for each locked item. For example, for agreement AGR-2026-0045, item MAT-045 (Steel Rebar 12mm) from supplier SUP-123 (Metro Steel Co.) has a locked unit price of $450.00, quantity of 25 tons, locked subtotal of $11,250.00, locked on 2026-02-06 at 14:35:22 by user john.smith@company.com, with the current market price at lock recorded as $450.00 and a price lock reference number LOCK-2026-0234.
+System Creates Immutable Record:
+This record is marked as READ-ONLY to prevent any modifications. Future price updates to the Master Price List do NOT modify this locked record. Only audit-level administrators can view (but not modify) lock details for compliance purposes.
+5.4.3 Price Lock Confirmation Display
+After successful approval, users see a confirmation message with a green checkmark stating "Agreement Approved Successfully."
+The confirmation displays the Agreement name (Website Redesign Project), Status as Approved, Approval Date of February 6, 2026 at 2:35 PM, and Approved By showing John Smith.
+Green checkmarks confirm that "Prices Locked: All item prices have been captured and frozen at current values" and "Project Created: Project PRJ-2026-0089 has been automatically generated."
+The Locked Cost Summary shows 3 line items with locked prices, Total Locked Budget of $39,375, and Reference number LOCK-2026-0234.
+Action buttons allow users to View Project, Download Agreement PDF, or Send to Client.
+5.4.4 Viewing Locked Prices in Projects
+When viewing the project after creation, the Budget Overview section displays a comparison between locked and current prices.
+Example Display:
+The project "Website Redesign Project" with Status as Active shows a budget overview with the following information:
+Steel Rebar 12mm was locked at $450 per ton, but the current market price is now $465 per ton (shown with an up arrow), representing a positive variance of +3.3% for quantity 25 tons. Concrete Mix was locked at $95 per cubic meter and remains at $95 per cubic meter (shown with a horizontal arrow), representing 0.0% variance for quantity 150 cubic meters. Consulting Hours were locked at $150 per hour but current market price is $160 per hour (shown with an up arrow), representing a positive variance of +6.7% for quantity 80 hours.
+The Project Budget (Locked) remains at $39,375, while the Current Market Value would be $40,550, showing a difference of +$1,175 or +3.0%.
+A lock icon appears with the message: "Your project is protected: You will be charged based on locked prices, not current market prices."
+The display shows Cost Savings of $1,175 due to price lock, Lock Date of February 6, 2026, and Lock Reference LOCK-2026-0234.
+5.4.5 Price Lock Benefits Visualization
+For projects where prices decreased after lock, the system provides clear visibility into the situation.
+Example:
+If Aluminum Sheets were locked at $450 per sheet but the current market price decreased to $425 per sheet (shown with a down arrow), this represents a -5.6% variance.
+A warning icon appears with the message: "Market price has decreased after lock. Consider: Renegotiating with supplier for cost savings, Documenting decision to keep locked price, or Internal policy on price lock adjustments."
+5.4.6 Exception Handling
+Scenario 1: Price Lock Failed (Technical Issue)
+If a technical issue prevents the price lock from completing, the system displays an error message and keeps the agreement in "Pending Approval" state. A notification is sent to the system administrator immediately. The user can retry the approval process after the issue is resolved.
+Scenario 2: Supplier Discontinues Item
+If a supplier discontinues an item after prices are locked, the locked price remains valid for the project. The system flags the item as "Supplier Changed" if procurement occurs from a different supplier. Price variance is tracked if an alternative supplier is used, and any project budget adjustment requires approval through the formal workflow.
+Scenario 3: Client Requests Price Adjustment
+Locked prices are contract-binding, so price changes require a formal change order. Any new change order creates a separate price lock for additional items. The audit trail documents all modifications for future reference and compliance.
+
+5.5 Automated Project Creation with Locked Costs
+5.5.1 Project Generation Trigger
+When an agreement status reaches "Approved," the system automatically creates a new project without requiring additional user action.
+The new project includes a Project ID that is auto-generated (such as PRJ-2026-0089), a Project Name inherited from the agreement, Client information linked to the agreement client, Project Manager assigned from the agreement, Start Date taken from the agreement start date, Expected End Date calculated from the duration, and Budget equal to the sum of all locked item costs.
+5.5.2 Cost Structure Inheritance
+The new project receives a complete locked budget composition organized hierarchically.
+Materials with Locked Costs:
+Steel Rebar shows $11,250 calculated as 25 tons at $450 per ton locked. Concrete Mix shows $14,250 calculated as 150 cubic meters at $95 per cubic meter locked.
+Services with Locked Costs:
+Consulting shows $12,000 calculated as 80 hours at $150 per hour locked.
+Financial Summary:
+Tax adds $1,875 to bring the Total Locked Budget to $39,375.
+5.5.3 Budget versus Actual Tracking
+The project dashboard continuously tracks several key financial metrics to provide complete visibility.
+Locked Budget represents what was approved and never changes throughout the project lifecycle. Actual Spent shows the real costs incurred during project execution. Variance displays the difference between locked and actual costs. Current Market Value shows what the same items would cost if purchased today at current prices.
+This comprehensive tracking provides visibility into cost savings achieved from the price lock mechanism, areas where actual costs exceeded locked prices (which need investigation), and overall project profitability.
+
+5.6 Resource Allocation and Employee Cost Distribution
+5.6.1 Employee Cost Configuration
+Navigate to System, then Human Resources, then Employee Management to configure employee financial data.
+For each employee, maintain both basic information and detailed financial data.
+Basic Information includes:
+Employee Name and ID, Department and Role, and Employment Type (Full-time, Part-time, or Contractor).
+Financial Data includes:
+Base Monthly or Annual Salary, such as $6,000 per month in this example. Benefits and Overhead percentage, typically 30% to cover health insurance, taxes, and office costs. Total Burdened Cost, which in this example would be $7,800 per month. Standard Work Hours, typically 160 hours per month. The Burdened Hourly Rate is calculated by dividing the total burdened cost by standard work hours, resulting in $7,800 divided by 160 hours equals $48.75 per hour.
+Availability tracking includes:
+Available Hours per Month, typically 160 hours. Current Allocation, which is auto-calculated from project assignments. Remaining Capacity, calculated as Available minus Allocated.
+5.6.2 Project Resource Assignment
+Within each project, navigate to the "Team & Resources" section and click "Assign Employee" to add team members.
+Assignment Interface:
+The interface begins with an Employee dropdown selector showing, for example, "Sarah Johnson - Senior Developer."
+The Current Status section displays the employee's Burdened Rate of $48.75 per hour, Total Capacity of 160 hours per month, Currently Allocated time of 80 hours per month representing 50%, and Available Capacity of 80 hours per month representing the remaining 50%.
+Assignment Details:
+The Contribution Percentage field accepts a percentage value with an information icon explaining: "This determines what portion of the employee's time and cost will be allocated to this project. Example: 40% equals 64 hours per month equals $3,120 per month to project."
+Additional fields include Role in Project to specify the employee's responsibilities and Assignment Period with Start Date (such as Feb 6, 2026) and End Date (such as May 6, 2026).
+Estimated Cost to Project:
+The system automatically calculates and displays the financial impact. Monthly cost is calculated as $48.75 per hour times 64 hours equals $3,120 per month. Total cost for a 3-month assignment would be $9,360.
+A warning may appear stating: "Warning: This will bring employee to 90% capacity" if the allocation approaches full utilization.
+Users can either Cancel or click "Assign to Project" to confirm the assignment.
+5.6.3 Multi-Project Cost Distribution
+When an employee works on multiple projects simultaneously, their costs are automatically distributed proportionally.
+Example: Employee A - Monthly Salary $6,000 (Burdened: $7,800)
+The employee Alex Martinez has a Total Capacity of 100%. The Project Allocation Summary shows:
+Website Redesign receives 40% Contribution, which equals 64 hours per month, costing $3,120. Mobile App Development receives 30% Contribution, which equals 48 hours per month, costing $2,340. Internal IT Support receives 30% Contribution, which equals 48 hours per month, costing $2,340.
+The Total Allocated is 100%, representing 160 hours per month and $7,800 in total costs. The Status shows a green checkmark indicating "Fully Allocated (No remaining capacity)."
+Automatic Cost Calculation Logic:
+The employee's monthly burdened cost of $7,800 is distributed as follows: Project A at 40% receives $7,800 times 0.40 equals $3,120 per month. Project B at 30% receives $7,800 times 0.30 equals $2,340 per month. Project C at 30% receives $7,800 times 0.30 equals $2,340 per month.
+Daily Proration:
+Costs are automatically distributed on a daily basis. If an employee joins or leaves a project mid-month, the system prorates costs accordingly. The formula used is: Monthly Cost divided by Days in Month, multiplied by Days Worked.
+5.6.4 Project Cost Dashboard with Employee Costs
+The Project Cost Dashboard provides a comprehensive view of all project expenses.
+Example Display:
+For the project "Website Redesign" with a Budget of $39,375, the Cost Breakdown is organized into several categories:
+Materials with Locked Prices:
+Steel Rebar costs $11,250 locked at $450 per ton. Concrete Mix costs $14,250 locked at $95 per cubic meter. The Materials Subtotal is $25,500.
+Human Resources:
+Alex Martinez at 40% allocation for 3 months costs $9,360. Sarah Johnson at 25% allocation for 2 months costs $4,875. The Human Resources Subtotal is $14,235.
+External Services with Locked Prices:
+Consulting Hours cost $12,000 locked at $150 per hour. The External Services Subtotal is $12,000.
+Financial Summary:
+Total Budget equals $51,735. Actual Spent to Date is $28,450. Remaining budget is $23,285, representing 45% of the total. The Status shows a green checkmark indicating "On Budget."
+5.6.5 Over-Allocation Prevention
+The system actively prevents employees from being over-allocated beyond their available capacity.
+Example Warning:
+A warning dialog appears with the heading "Cannot Assign Employee" showing an alert icon. The message states: "Employee: Alex Martinez. Current Allocation: 100%."
+The explanation continues: "You are attempting to assign 40% to 'Website Redesign' but the employee is already fully allocated."
+The system suggests three options: First, reduce allocation on existing projects. Second, assign a different team member. Third, schedule assignment for a later date.
+Action buttons allow the user to either "View Employee Schedule" to see current commitments or "Select Different Employee" to choose an alternative team member.
+
+5.7 Role Management and Access Control
+5.7.1 Defining User Roles
+Navigate to System, then Security, then Roles Management to configure user access levels.
+Standard Roles Configuration:
+Internal Roles:
+Administrator has full system access including the ability to modify price locks at the audit level only. They manage system configuration and user management.
+Project Manager can create and manage agreements and projects. They view locked prices and current market prices, assign resources, generate reports, and view profit margins.
+Finance Manager has full financial visibility and can generate invoices. They track payments, perform cost analysis including locked versus actual comparisons, and process supplier payments.
+Procurement Manager manages the Master Price List and updates supplier pricing. They view price history but cannot modify locked prices on approved projects.
+Team Member can view assigned tasks and log time and expenses. They view project progress but have limited financial visibility.
+External Roles:
+Client – Executive views high-level project status, milestone completion, and payment information including invoices and receipts. They have no internal cost visibility.
+Client – Operational views detailed task progress, can access deliverables, and see communication logs. They have no financial data access.
+5.7.2 Client Portal Restrictions
+For all Client roles, the system implements specific permission restrictions to protect sensitive business information.
+Enabled Permissions:
+Clients can view their assigned project progress and completion percentages. They can view milestones and deliverables, download completed deliverables, and view their own payment history. Clients have access to their invoices and receipts, can communicate with the project team through the portal, submit feedback and approvals, and access the document repository for client-approved documents only.
+Disabled Permissions:
+Clients cannot view internal cost data including employee salaries and burdened rates. They cannot see supplier pricing and invoices, profit margins and markup, resource allocation percentages, or locked versus current market price comparisons. Clients cannot access other clients' projects, the Master Price List, financial statistics and operational metrics, or system configuration and administrative functions.
+5.7.3 Permission Matrix Example
+To illustrate the permission structure, consider the Project Financials module. Different roles have different levels of access to various features.
+View Total Budget: Administrators can view it, Project Managers can view it, Finance can view it, but Clients and Team Members cannot.
+View Locked Prices: Administrators can view them, Project Managers can view them, Finance can view them, but Clients and Team Members cannot.
+View Current Market Price: Administrators can view it, Project Managers can view it, Finance can view it, but Clients and Team Members cannot.
+View Employee Costs: Administrators can view them, Project Managers can view them, Finance can view them, but Clients and Team Members cannot.
+View Supplier Invoices: Administrators can view them, Project Managers can view them, Finance can view them, but Clients and Team Members cannot.
+View Profit Margin: Administrators can view it, Project Managers can view it, Finance can view it, but Clients and Team Members cannot.
+View Client Invoices: Administrators can view them, Project Managers can view them, Finance can view them, Clients can view them, but Team Members cannot.
+View Progress Percentage: All roles including Administrators, Project Managers, Finance, Clients, and Team Members can view this.
+Modify Locked Prices: Only Administrators can do this, no other roles have this permission.
+
+5.8 Company Branding and Professional Documentation
+5.8.1 Corporate Identity Setup
+Navigate to Settings, then Company Information to configure your organization's official details.
+Complete all required fields including Legal Company Name, Trading Name (if different from legal name), Tax Registration Number or TRN, Company Registration Number, Registered Address, Contact Information including phone and email, and Company Website and Email Domain.
+5.8.2 Logo Upload
+Access Settings, then Branding, then Logo to upload your company logo.
+Upload Requirements:
+The logo must be in PNG or SVG format, with SVG recommended for better scalability. Minimum dimensions are 300 by 100 pixels, maximum dimensions are 1200 by 400 pixels. Maximum file size is 2MB. A transparent background is preferred for flexibility across different backgrounds.
+5.8.3 Invoice Template Configuration
+The invoice template automatically incorporates your branding and company information. A typical invoice displays your company logo at the top, followed by "INVOICE" as the document title with the invoice number such as INV-2026-0234.
+Company Information Section:
+Your company details appear in the upper left: Company Name Ltd., street address at 123 Business Street, City, State and ZIP code 12345, and Tax Registration Number TRN: 123456789.
+Invoice Details:
+The date appears as Date: Feb 6, 2026, and payment due date as Due: Mar 8, 2026.
+Client Information:
+The BILL TO section shows client details: Acme Corporation, their address at 456 Client Ave, City, State 67890.
+Project Reference:
+The PROJECT section displays: Website Redesign with project number PRJ-2026-0089.
+Line Items:
+The description section lists items with their details. For example: Milestone 2: Design Phase Complete with quantity of 1, unit price of $15,000, and amount of $15,000.
+Financial Summary:
+Below the line items: Subtotal shows $15,000, Tax at 5% adds $750, bringing the Total to $15,750.
+Payment Information:
+Payment Terms are stated as Net 30 days. Payment Methods accepted include Bank Transfer, Credit Card, and Check.
+Bank Details:
+Bank Name: First National Bank, Account number: 1234567890, Routing number: 987654321.
+Footer:
+A thank you message states "Thank you for your business!" Contact information directs questions to: billing@company.com.
+
+5.9 Monitoring, Reporting, and Continuous Improvement
+5.9.1 Activity Timeline
+All significant actions throughout the system are automatically logged in the Activity Timeline for audit and tracking purposes.
+Required Entries include:
+Agreement status changes with justification for the change. Price lock events with their unique reference numbers. Project milestone completions with completion dates. Budget modifications and the approval authority. Resource allocation changes showing who was added or removed. Price variance alerts when locked prices differ significantly from current prices. Client communication summaries documenting important interactions. Payment received confirmations with amounts and dates. Issue escalations and their resolutions.
+Best Practices:
+Every entry includes timestamps that are automatically captured. Relevant team members should be tagged for visibility into changes. Supporting documentation should be attached when applicable to provide context. Use standardized entry formats for consistency across the organization.
+5.9.2 Dashboard Monitoring
+Daily Review for Project Managers:
+Each day, Project Managers should check the Main Dashboard for several critical items. Review the total active projects count to understand workload. Check overdue milestones requiring immediate attention. Monitor payment collection status to identify any delays. Look for resource over-allocation warnings that need addressing. Review critical path items at risk of delaying project completion.
+Weekly Review for Management Team:
+Each week, the Management Team should analyze the Financial Dashboard. Examine total revenue broken down by recognized versus invoiced versus collected amounts. Review project profitability margins to identify underperforming projects. Check the outstanding receivables aging report to pursue overdue payments. Analyze resource utilization rates versus capacity to optimize allocation. Review forecasted revenue for the next 90 days to support business planning.
+Monthly Review for Executive Team:
+Each month, the Executive Team should review the Strategic Dashboard. Assess the portfolio health scorecard for overall business performance. Review client satisfaction metrics if integrated into the system. Analyze employee productivity and allocation efficiency. Review cash flow projections for financial planning. Monitor win rate on new agreements to assess business development effectiveness.
+5.9.3 Automated Reporting
+Configure scheduled reports to ensure stakeholders receive timely information without manual intervention.
+Project Status Summary Report:
+Frequency: Weekly. Recipients: Project Managers and Executives. Content: Milestone progress and budget status for all active projects.
+Financial Performance Report:
+Frequency: Monthly. Recipients: Finance Team and Management. Content: Revenue, costs, and profitability analysis across all projects.
+Resource Utilization Report:
+Frequency: Bi-weekly. Recipients: HR and Project Managers. Content: Allocation percentages and availability forecasts.
+Overdue Items Report:
+Frequency: Daily. Recipients: Relevant Project Managers. Content: Late milestones and outstanding payments requiring attention.
+Client Payment Status Report:
+Frequency: Weekly. Recipients: Accounting Team. Content: Invoiced, paid, and overdue amounts by client.
+
+6. Key Performance Indicators (KPIs)
+The organization should monitor the following metrics to assess process effectiveness and identify areas for improvement.
+Agreement to Project Conversion Time should be less than 2 minutes due to automation. This is measured per project as conversions occur.
+Price Lock Accuracy must maintain 100% success rate with no failures. Weekly audits verify the mechanism is functioning correctly.
+Budget Variance should remain within plus or minus 10% of the original locked budget. This is measured per project at project close.
+Cost Savings from Price Locks should be tracked and reported to demonstrate the value of the price lock mechanism. This is reviewed monthly.
+Resource Utilization should target 75% to 85% capacity. Below 75% indicates underutilization, above 85% risks burnout. This is measured monthly.
+Price Update Frequency should be within 48 hours of market changes. The Procurement Team's responsiveness is reviewed weekly.
+Client Portal Adoption should exceed 80% of clients actively using the portal. This is measured quarterly.
+
+7. Training Requirements
+7.1 Required Training
+All new users must complete Vision Platform orientation, which is a 4-hour comprehensive introduction to the system. Price lock mechanism training is required for all staff involved in agreements and projects, lasting 2 hours. Master Price List management training is required for Procurement Team members, lasting 2 hours. Role-based security training is required for all users to understand their permissions, lasting 1 hour.
+7.2 Competency Assessment
+New users must complete a practical test where they create an agreement, approve it, and verify the price lock functions correctly. The first 3 projects created by new users must be supervised by an experienced team member. Quarterly compliance spot-checks ensure users continue to follow procedures correctly over time.
+
+8. Appendices
+The following appendices provide additional technical detail and reference materials to support this procedure.
+Appendix A: Price Lock Technical Specifications contains detailed database schema and API documentation for the price lock mechanism.
+Appendix B: Master Price List Data Structure provides the complete data model for items, suppliers, and pricing.
+Appendix C: Supplier Management Best Practices offers guidelines for negotiating and managing supplier relationships.
+Appendix D: Cost Attribution Formulas documents all mathematical formulas used in cost calculations.
+Appendix E: UI Design Guidelines (Stripe-Style) provides comprehensive design specifications for maintaining consistent interface design.
+
+Document End
+This SOP now presents all information in narrative prose format without using any tables, making it more readable as a flowing document while maintaining all the critical information about the Stripe-inspired interface design, comprehensive price lock mechanism, supplier-specific pricing, historical price tracking, and employee cost distribution across projects.
