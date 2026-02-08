@@ -228,9 +228,8 @@ export default function Projects() {
                                       size="sm"
                                       onClick={() => navigate(`/projects/${project.id}`)}
                                       data-testid={`button-view-project-${project.id}`}
-                                      className="h-7 text-xs"
                                     >
-                                      <Eye className="mr-1 h-3 w-3" />
+                                      <Eye className="mr-1 h-3.5 w-3.5" />
                                       Details
                                     </Button>
                                   </CardFooter>

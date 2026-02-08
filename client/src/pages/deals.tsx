@@ -356,18 +356,16 @@ export default function Deals() {
                                     variant="ghost"
                                     onClick={() => navigate(`/deals/${deal.id}`)}
                                     data-testid={`button-view-deal-${deal.id}`}
-                                    className="h-7 w-7"
                                   >
-                                    <Eye className="h-3.5 w-3.5" />
+                                    <Eye className="h-4 w-4" />
                                   </Button>
                                   <Button
                                     size="icon"
                                     variant="ghost"
                                     onClick={() => openEditDialog(deal)}
                                     data-testid={`button-edit-deal-${deal.id}`}
-                                    className="h-7 w-7"
                                   >
-                                    <Pencil className="h-3.5 w-3.5" />
+                                    <Pencil className="h-4 w-4" />
                                   </Button>
                                 </CardFooter>
                               </Card>
@@ -467,6 +465,8 @@ export default function Deals() {
                           <SelectItem value="negotiation">Negotiation</SelectItem>
                           <SelectItem value="internal_review">Internal Review</SelectItem>
                           <SelectItem value="pending_approval">Pending Approval</SelectItem>
+                          <SelectItem value="approved">Approved</SelectItem>
+                          <SelectItem value="rejected">Rejected</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
