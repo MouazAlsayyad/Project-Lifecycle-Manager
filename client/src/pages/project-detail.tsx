@@ -1,6 +1,9 @@
-import { useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useParams } from "wouter";
+import { z } from "zod";
 import {
   ArrowLeft,
   Lock,
@@ -14,11 +17,16 @@ import {
   Users,
   FolderKanban,
   BarChart3,
+  Trash2,
+  CircleCheck,
+  PauseCircle,
+  Play,
 } from "lucide-react";
 import type { Project, ProjectItem, ProjectMilestone, Allocation, Client, Employee } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -39,10 +47,33 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 function formatCurrency(value: number | null | undefined): string {
-  if (value == null) return "AED 0.00";
-  return `AED ${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  if (value == null) return "$0.00";
+  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function getStatusBadge(status: string) {
@@ -75,10 +106,21 @@ function getMilestoneBadge(status: string) {
   }
 }
 
+const allocationFormSchema = z.object({
+  employeeId: z.string().min(1, "Select an employee"),
+  contributionPct: z.number().min(1, "Must be at least 1%").max(100, "Cannot exceed 100%"),
+  roleInProject: z.string().optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+});
+
+type AllocationFormValues = z.infer<typeof allocationFormSchema>;
+
 export default function ProjectDetail() {
   const params = useParams<{ id: string }>();
   const { toast } = useToast();
   const projectId = params.id;
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
 
   const { data: project, isLoading: projectLoading } = useQuery<Project>({
     queryKey: ["/api/projects", projectId],
@@ -102,6 +144,64 @@ export default function ProjectDetail() {
 
   const { data: employees } = useQuery<Employee[]>({
     queryKey: ["/api/employees"],
+  });
+
+  const allocationForm = useForm<AllocationFormValues>({
+    resolver: zodResolver(allocationFormSchema),
+    defaultValues: {
+      employeeId: "",
+      contributionPct: 50,
+      roleInProject: "",
+      startDate: "",
+      endDate: "",
+    },
+  });
+
+  const createAllocationMutation = useMutation({
+    mutationFn: (data: AllocationFormValues) => {
+      const selectedEmployee = employees?.find((e) => e.id === data.employeeId);
+      const monthlyCost = selectedEmployee
+        ? (selectedEmployee.monthlySalary * (1 + (selectedEmployee.benefitsOverheadPct ?? 0) / 100) * data.contributionPct) / 100
+        : 0;
+      return apiRequest("POST", "/api/allocations", {
+        ...data,
+        projectId,
+        monthlyCost: Math.round(monthlyCost * 100) / 100,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "allocations"] });
+      toast({ title: "Employee assigned successfully" });
+      setAssignDialogOpen(false);
+      allocationForm.reset({ employeeId: "", contributionPct: 50, roleInProject: "", startDate: "", endDate: "" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to assign employee", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteAllocationMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/allocations/${id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId, "allocations"] });
+      toast({ title: "Employee removed from project" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to remove employee", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateProjectStatusMutation = useMutation({
+    mutationFn: (newStatus: string) =>
+      apiRequest("PATCH", `/api/projects/${projectId}`, { status: newStatus }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/projects", projectId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/projects"] });
+      toast({ title: "Project status updated" });
+    },
+    onError: (error: Error) => {
+      toast({ title: "Failed to update project status", description: error.message, variant: "destructive" });
+    },
   });
 
   const completeMilestoneMutation = useMutation({
@@ -185,9 +285,59 @@ export default function ProjectDetail() {
             Back to Projects
           </Button>
         </Link>
-        <div className="flex items-center gap-3 flex-wrap">
-          <h1 className="text-2xl font-bold" data-testid="text-project-name">{project.name}</h1>
-          {getStatusBadge(project.status)}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-2xl font-bold" data-testid="text-project-name">{project.name}</h1>
+            {getStatusBadge(project.status)}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {project.status === "active" && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => updateProjectStatusMutation.mutate("on_hold")}
+                  disabled={updateProjectStatusMutation.isPending}
+                  data-testid="button-pause-project"
+                >
+                  <PauseCircle className="mr-2 h-4 w-4" />
+                  Put On Hold
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => updateProjectStatusMutation.mutate("completed")}
+                  disabled={updateProjectStatusMutation.isPending}
+                  data-testid="button-complete-project"
+                >
+                  <CircleCheck className="mr-2 h-4 w-4" />
+                  Mark Completed
+                </Button>
+              </>
+            )}
+            {project.status === "on_hold" && (
+              <Button
+                size="sm"
+                onClick={() => updateProjectStatusMutation.mutate("active")}
+                disabled={updateProjectStatusMutation.isPending}
+                data-testid="button-resume-project"
+              >
+                <Play className="mr-2 h-4 w-4" />
+                Resume Project
+              </Button>
+            )}
+            {project.status === "completed" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => updateProjectStatusMutation.mutate("active")}
+                disabled={updateProjectStatusMutation.isPending}
+                data-testid="button-reopen-project"
+              >
+                <Play className="mr-2 h-4 w-4" />
+                Reopen Project
+              </Button>
+            )}
+          </div>
         </div>
         <p className="text-muted-foreground" data-testid="text-project-subtitle">
           {clientMap.get(project.clientId) ?? "Unknown Client"}
@@ -506,7 +656,10 @@ export default function ProjectDetail() {
               <h2 className="text-lg font-semibold">Team & Resources</h2>
               <p className="text-sm text-muted-foreground">Project team allocations</p>
             </div>
-            <Button variant="outline" data-testid="button-assign-employee" disabled>
+            <Button
+              onClick={() => setAssignDialogOpen(true)}
+              data-testid="button-assign-employee"
+            >
               <Users className="mr-2 h-4 w-4" />
               Assign Employee
             </Button>
@@ -529,6 +682,7 @@ export default function ProjectDetail() {
                       <TableHead className="text-right">Contribution %</TableHead>
                       <TableHead className="text-right">Monthly Cost</TableHead>
                       <TableHead>Period</TableHead>
+                      <TableHead className="w-[60px]">Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -552,6 +706,17 @@ export default function ProjectDetail() {
                             {allocation.startDate ?? "N/A"}
                             {allocation.endDate ? ` - ${allocation.endDate}` : ""}
                           </TableCell>
+                          <TableCell>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              onClick={() => deleteAllocationMutation.mutate(allocation.id)}
+                              disabled={deleteAllocationMutation.isPending}
+                              data-testid={`button-remove-allocation-${allocation.id}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       );
                     })}
@@ -562,6 +727,121 @@ export default function ProjectDetail() {
           )}
         </TabsContent>
       </Tabs>
+
+      <Dialog open={assignDialogOpen} onOpenChange={(open) => {
+        if (!open) {
+          setAssignDialogOpen(false);
+          allocationForm.reset({ employeeId: "", contributionPct: 50, roleInProject: "", startDate: "", endDate: "" });
+        }
+      }}>
+        <DialogContent data-testid="dialog-assign-employee">
+          <DialogHeader>
+            <DialogTitle data-testid="text-dialog-title">Assign Employee</DialogTitle>
+            <DialogDescription>
+              Add a team member to this project with their contribution percentage and role.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...allocationForm}>
+            <form onSubmit={allocationForm.handleSubmit((data) => createAllocationMutation.mutate(data))} className="space-y-4">
+              <FormField
+                control={allocationForm.control}
+                name="employeeId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Employee</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-employee">
+                          <SelectValue placeholder="Select an employee" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {employees?.filter((e) => e.isActive).map((emp) => (
+                          <SelectItem key={emp.id} value={emp.id} data-testid={`option-employee-${emp.id}`}>
+                            {emp.name} - {emp.role}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={allocationForm.control}
+                  name="contributionPct"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contribution %</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={1}
+                          max={100}
+                          {...field}
+                          onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                          data-testid="input-contribution-pct"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={allocationForm.control}
+                  name="roleInProject"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Role in Project</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Lead Engineer" {...field} value={field.value ?? ""} data-testid="input-role-in-project" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={allocationForm.control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Start Date</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} value={field.value ?? ""} data-testid="input-allocation-start-date" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={allocationForm.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>End Date</FormLabel>
+                      <FormControl>
+                        <Input type="date" {...field} value={field.value ?? ""} data-testid="input-allocation-end-date" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => setAssignDialogOpen(false)} data-testid="button-cancel-assign">
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={createAllocationMutation.isPending} data-testid="button-submit-assign">
+                  {createAllocationMutation.isPending ? "Assigning..." : "Assign Employee"}
+                </Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

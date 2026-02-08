@@ -7,13 +7,13 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  name: text("name"),
+  email: text("email"),
+  role: text("role").default("viewer").notNull(),
+  isActive: boolean("is_active").default(true),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
-
+export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 
@@ -41,7 +41,7 @@ export const items = pgTable("items", {
   unit: text("unit").notNull(),
   description: text("description"),
   basePrice: real("base_price").notNull(),
-  currency: text("currency").default("AED"),
+  currency: text("currency").default("USD"),
   taxCategory: text("tax_category").default("taxable"),
   isActive: boolean("is_active").default(true),
 });

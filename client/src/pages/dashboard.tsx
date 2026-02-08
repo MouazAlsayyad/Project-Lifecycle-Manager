@@ -24,7 +24,7 @@ function getGreeting(): string {
 }
 
 function formatCurrency(value: number): string {
-  return "AED " + value.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  return "$" + value.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 }
 
 function getActivityDotColor(type: string): string {

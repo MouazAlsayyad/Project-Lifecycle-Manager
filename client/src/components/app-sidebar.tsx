@@ -19,6 +19,7 @@ import {
   Package,
   UserCog,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 
 const navGroups = [
@@ -46,6 +47,7 @@ const navGroups = [
   {
     label: "System",
     items: [
+      { title: "Users", url: "/users", icon: ShieldCheck },
       { title: "Settings", url: "/settings", icon: Settings },
     ],
   },

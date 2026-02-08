@@ -42,7 +42,7 @@ type InsertItem = {
 };
 
 function formatPrice(price: number, currency?: string | null) {
-  return `${currency || "AED"} ${price.toFixed(2)}`;
+  return `${currency || "$"}${price.toFixed(2)}`;
 }
 
 function getCategoryVariant(category: string): "default" | "secondary" | "outline" {
@@ -76,7 +76,7 @@ export default function PriceList() {
       unit: "each",
       description: "",
       basePrice: 0,
-      currency: "AED",
+      currency: "USD",
       taxCategory: "taxable",
       isActive: true,
     },
@@ -134,7 +134,7 @@ export default function PriceList() {
       unit: "each",
       description: "",
       basePrice: 0,
-      currency: "AED",
+      currency: "USD",
       taxCategory: "taxable",
       isActive: true,
     });
@@ -149,7 +149,7 @@ export default function PriceList() {
       unit: "each",
       description: "",
       basePrice: 0,
-      currency: "AED",
+      currency: "USD",
       taxCategory: "taxable",
       isActive: true,
     });
@@ -165,7 +165,7 @@ export default function PriceList() {
       unit: item.unit,
       description: item.description ?? "",
       basePrice: item.basePrice,
-      currency: item.currency ?? "AED",
+      currency: item.currency ?? "USD",
       taxCategory: item.taxCategory ?? "taxable",
       isActive: item.isActive ?? true,
     });
@@ -424,7 +424,7 @@ export default function PriceList() {
                       <FormItem>
                         <FormLabel>Currency</FormLabel>
                         <FormControl>
-                          <Input {...field} value={field.value ?? "AED"} data-testid="input-item-currency" />
+                          <Input {...field} value={field.value ?? "USD"} data-testid="input-item-currency" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

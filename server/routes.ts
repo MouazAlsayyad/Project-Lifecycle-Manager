@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import {
+  insertUserSchema,
   insertClientSchema,
   insertItemSchema,
   insertSupplierSchema,
@@ -21,6 +22,47 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  // Users
+  app.get("/api/users", async (_req, res) => {
+    try {
+      const result = await storage.getUsers();
+      const sanitized = result.map(({ password, ...rest }) => rest);
+      res.json(sanitized);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/users", async (req, res) => {
+    try {
+      const data = insertUserSchema.parse(req.body);
+      const result = await storage.createUser(data);
+      const { password, ...sanitized } = result;
+      res.status(201).json(sanitized);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/users/:id", async (req, res) => {
+    try {
+      const result = await storage.updateUser(req.params.id, req.body);
+      const { password, ...sanitized } = result;
+      res.json(sanitized);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/users/:id", async (req, res) => {
+    try {
+      await storage.deleteUser(req.params.id);
+      res.status(204).send();
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
 
   // Clients
   app.get("/api/clients", async (_req, res) => {
@@ -713,6 +755,13 @@ async function seedDatabase() {
 
   console.log("Seeding database...");
 
+  await Promise.all([
+    storage.createUser({ username: "admin", password: "admin123", name: "System Admin", email: "admin@vision.com", role: "admin" }),
+    storage.createUser({ username: "sarah.pm", password: "pass123", name: "Sarah Wilson", email: "sarah@vision.com", role: "pm" }),
+    storage.createUser({ username: "john.team", password: "pass123", name: "John Cooper", email: "john@vision.com", role: "team_member" }),
+    storage.createUser({ username: "viewer", password: "pass123", name: "Demo Viewer", email: "viewer@vision.com", role: "viewer" }),
+  ]);
+
   await storage.upsertCompanySettings({
     legalName: "Vision Technologies Ltd.",
     tradingName: "Vision Tech",
@@ -739,14 +788,14 @@ async function seedDatabase() {
   ]);
 
   const [mat001, mat002, mat003, mat004, srv001, srv002, eqp001, eqp002] = await Promise.all([
-    storage.createItem({ code: "MAT-001", name: "Steel Rebar 12mm", category: "material", unit: "ton", description: "High-grade steel rebar for reinforced concrete", basePrice: 450, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "MAT-002", name: "Concrete Mix Grade 30", category: "material", unit: "m\u00B3", description: "Standard structural concrete mix", basePrice: 95, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "MAT-003", name: "Portland Cement Type I", category: "material", unit: "ton", description: "General purpose portland cement", basePrice: 280, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "MAT-004", name: "Aluminum Sheets 2mm", category: "material", unit: "sheet", description: "Premium aluminum sheets for cladding", basePrice: 85, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "SRV-001", name: "Senior Engineer - Consulting", category: "service", unit: "hours", description: "Senior engineering consulting services", basePrice: 150, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "SRV-002", name: "Project Management Services", category: "service", unit: "hours", description: "Professional project management", basePrice: 120, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "EQP-001", name: "Crane Rental - 50T", category: "equipment", unit: "day", description: "50-ton mobile crane daily rental", basePrice: 2500, currency: "AED", taxCategory: "taxable" }),
-    storage.createItem({ code: "EQP-002", name: "Scaffolding System", category: "equipment", unit: "m\u00B2", description: "Complete scaffolding system rental", basePrice: 12, currency: "AED", taxCategory: "taxable" }),
+    storage.createItem({ code: "MAT-001", name: "Steel Rebar 12mm", category: "material", unit: "ton", description: "High-grade steel rebar for reinforced concrete", basePrice: 450, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "MAT-002", name: "Concrete Mix Grade 30", category: "material", unit: "m\u00B3", description: "Standard structural concrete mix", basePrice: 95, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "MAT-003", name: "Portland Cement Type I", category: "material", unit: "ton", description: "General purpose portland cement", basePrice: 280, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "MAT-004", name: "Aluminum Sheets 2mm", category: "material", unit: "sheet", description: "Premium aluminum sheets for cladding", basePrice: 85, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "SRV-001", name: "Senior Engineer - Consulting", category: "service", unit: "hours", description: "Senior engineering consulting services", basePrice: 150, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "SRV-002", name: "Project Management Services", category: "service", unit: "hours", description: "Professional project management", basePrice: 120, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "EQP-001", name: "Crane Rental - 50T", category: "equipment", unit: "day", description: "50-ton mobile crane daily rental", basePrice: 2500, currency: "USD", taxCategory: "taxable" }),
+    storage.createItem({ code: "EQP-002", name: "Scaffolding System", category: "equipment", unit: "m\u00B2", description: "Complete scaffolding system rental", basePrice: 12, currency: "USD", taxCategory: "taxable" }),
   ]);
 
   await Promise.all([

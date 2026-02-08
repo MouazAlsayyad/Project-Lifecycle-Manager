@@ -77,7 +77,7 @@ type InsertEmployee = {
 };
 
 function formatCurrency(value: number): string {
-  return `AED ${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 function getEmploymentTypeBadge(type: string) {

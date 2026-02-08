@@ -17,6 +17,7 @@ import Clients from "@/pages/clients";
 import PriceList from "@/pages/price-list";
 import Employees from "@/pages/employees";
 import SettingsPage from "@/pages/settings";
+import UserManagement from "@/pages/user-management";
 
 function Router() {
   return (
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/price-list" component={PriceList} />
       <Route path="/employees" component={Employees} />
       <Route path="/settings" component={SettingsPage} />
+      <Route path="/users" component={UserManagement} />
       <Route component={NotFound} />
     </Switch>
   );
