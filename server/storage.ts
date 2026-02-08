@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { eq, desc, sql, and } from "drizzle-orm";
+import bcrypt from "bcrypt";
 import {
   type User, type InsertUser, users,
   type Client, type InsertClient, clients,
@@ -29,6 +30,7 @@ export interface IStorage {
   getUsers(): Promise<User[]>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, user: Partial<InsertUser>): Promise<User>;
+  updateUserPasswordDirect(id: string, hashedPassword: string): Promise<void>;
   deleteUser(id: string): Promise<void>;
 
   getClients(): Promise<Client[]>;
@@ -118,13 +120,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(user: InsertUser): Promise<User> {
-    const [created] = await db.insert(users).values(user).returning();
+    const hashedPassword = await bcrypt.hash(user.password, 10);
+    const [created] = await db.insert(users).values({ ...user, password: hashedPassword }).returning();
     return created;
   }
 
   async updateUser(id: string, user: Partial<InsertUser>): Promise<User> {
-    const [updated] = await db.update(users).set(user).where(eq(users.id, id)).returning();
+    const data = { ...user };
+    if (data.password) {
+      data.password = await bcrypt.hash(data.password, 10);
+    }
+    const [updated] = await db.update(users).set(data).where(eq(users.id, id)).returning();
     return updated;
+  }
+
+  async updateUserPasswordDirect(id: string, hashedPassword: string): Promise<void> {
+    await db.update(users).set({ password: hashedPassword }).where(eq(users.id, id));
   }
 
   async deleteUser(id: string): Promise<void> {

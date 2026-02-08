@@ -1,5 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
+import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import {
   insertUserSchema,
@@ -48,7 +49,11 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Username and password are required" });
       }
       const user = await storage.getUserByUsername(username);
-      if (!user || user.password !== password) {
+      if (!user) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+      const passwordValid = await bcrypt.compare(password, user.password);
+      if (!passwordValid) {
         return res.status(401).json({ message: "Invalid username or password" });
       }
       if (!user.isActive) {
@@ -866,9 +871,25 @@ export async function registerRoutes(
     }
   });
 
+  await migratePasswordsToHashed();
   await seedDatabase();
 
   return httpServer;
+}
+
+async function migratePasswordsToHashed() {
+  try {
+    const allUsers = await storage.getUsers();
+    for (const user of allUsers) {
+      if (!user.password.startsWith("$2b$") && !user.password.startsWith("$2a$")) {
+        const hashed = await bcrypt.hash(user.password, 10);
+        await storage.updateUserPasswordDirect(user.id, hashed);
+        console.log(`Migrated password for user: ${user.username}`);
+      }
+    }
+  } catch (error) {
+    console.error("Password migration error:", error);
+  }
 }
 
 async function seedDatabase() {

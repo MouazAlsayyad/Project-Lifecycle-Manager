@@ -50,6 +50,7 @@ shared/
 
 ## Authentication & Authorization
 - **Session-based auth** using express-session with PostgreSQL session store (connect-pg-simple)
+- **Password security**: Passwords hashed with bcrypt (cost factor 10). Login uses `bcrypt.compare()`. Auto-migration hashes any legacy plain-text passwords on server startup.
 - **Roles**: admin, pm, team_member, viewer (internal), customer (external)
 - **Customer users** have a `clientId` foreign key linking them to a client record
 - **Middleware**: `requireAuth` (any authenticated user), `requireInternalUser` (blocks customer role)
