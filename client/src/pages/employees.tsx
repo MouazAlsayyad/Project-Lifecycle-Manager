@@ -6,6 +6,7 @@ import { Plus, Pencil, Trash2, UserCog, Eye, CheckCircle, AlertTriangle } from "
 import type { Employee, Allocation, Project } from "@shared/schema";
 import { insertEmployeeSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -763,7 +764,7 @@ export default function Employees() {
                                 {alloc.monthlyCost != null ? formatCurrency(alloc.monthlyCost) : "-"}
                               </TableCell>
                               <TableCell data-testid={`text-alloc-period-${alloc.id}`}>
-                                {alloc.startDate ?? "-"} - {alloc.endDate ?? "-"}
+                                {formatDate(alloc.startDate)} - {formatDate(alloc.endDate)}
                               </TableCell>
                             </TableRow>
                           ))}

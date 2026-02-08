@@ -7,6 +7,7 @@ import { Plus, Pencil, Eye, Handshake, Calendar, DollarSign, User } from "lucide
 import type { Deal, InsertDeal, Client } from "@shared/schema";
 import { insertDealSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -260,7 +261,7 @@ export default function Deals() {
                     {deal.startDate && (
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5 shrink-0" />
-                        <span data-testid={`text-deal-date-${deal.id}`}>{deal.startDate}</span>
+                        <span data-testid={`text-deal-date-${deal.id}`}>{formatDate(deal.startDate)}</span>
                       </div>
                     )}
                     {deal.managedBy && (

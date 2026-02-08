@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { FolderKanban, Calendar, DollarSign, Eye } from "lucide-react";
 import type { Project, Client } from "@shared/schema";
+import { formatDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -141,8 +142,8 @@ export default function Projects() {
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5 shrink-0" />
                         <span data-testid={`text-project-dates-${project.id}`}>
-                          {project.startDate ?? "No start date"}
-                          {project.endDate ? ` - ${project.endDate}` : ""}
+                          {formatDate(project.startDate)}
+                          {project.endDate ? ` - ${formatDate(project.endDate)}` : ""}
                         </span>
                       </div>
                     </CardContent>

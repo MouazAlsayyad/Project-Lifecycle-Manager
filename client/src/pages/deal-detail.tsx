@@ -18,6 +18,7 @@ import {
 import type { Deal, DealItem, DealMilestone, Item, ItemSupplierPrice, Client, Project } from "@shared/schema";
 import { insertDealMilestoneSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -435,7 +436,7 @@ export default function DealDetail() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Start Date</p>
-                  <p className="text-sm" data-testid="text-deal-start-date">{deal.startDate ?? "Not set"}</p>
+                  <p className="text-sm" data-testid="text-deal-start-date">{formatDate(deal.startDate)}</p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground mb-1">Duration</p>
@@ -618,7 +619,7 @@ export default function DealDetail() {
                       )}
                       {ms.expectedDate && (
                         <span data-testid={`text-milestone-date-${ms.id}`}>
-                          Expected: {ms.expectedDate}
+                          Expected: {formatDate(ms.expectedDate)}
                         </span>
                       )}
                     </div>

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import type { Project, ProjectItem, ProjectMilestone, Allocation, Client, Employee } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -416,11 +417,11 @@ export default function ProjectDetail() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <span className="text-muted-foreground">Start Date</span>
-                  <p className="font-medium" data-testid="text-start-date">{project.startDate ?? "Not set"}</p>
+                  <p className="font-medium" data-testid="text-start-date">{formatDate(project.startDate)}</p>
                 </div>
                 <div>
                   <span className="text-muted-foreground">End Date</span>
-                  <p className="font-medium" data-testid="text-end-date">{project.endDate ?? "Not set"}</p>
+                  <p className="font-medium" data-testid="text-end-date">{formatDate(project.endDate)}</p>
                 </div>
                 <div>
                   <span className="text-muted-foreground">Deal Reference</span>
@@ -617,7 +618,7 @@ export default function ProjectDetail() {
                         <span className="text-muted-foreground">Expected Date</span>
                         <span className="font-medium flex items-center gap-1" data-testid={`text-milestone-date-${milestone.id}`}>
                           <Calendar className="h-3.5 w-3.5" />
-                          {milestone.expectedDate}
+                          {formatDate(milestone.expectedDate)}
                         </span>
                       </div>
                     )}
@@ -626,7 +627,7 @@ export default function ProjectDetail() {
                         <span className="text-muted-foreground">Completed Date</span>
                         <span className="font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1" data-testid={`text-milestone-completed-${milestone.id}`}>
                           <CheckCircle className="h-3.5 w-3.5" />
-                          {milestone.completedDate}
+                          {formatDate(milestone.completedDate)}
                         </span>
                       </div>
                     )}
@@ -703,8 +704,8 @@ export default function ProjectDetail() {
                             {formatCurrency(allocation.monthlyCost)}
                           </TableCell>
                           <TableCell className="text-muted-foreground" data-testid={`text-allocation-period-${allocation.id}`}>
-                            {allocation.startDate ?? "N/A"}
-                            {allocation.endDate ? ` - ${allocation.endDate}` : ""}
+                            {formatDate(allocation.startDate)}
+                            {allocation.endDate ? ` - ${formatDate(allocation.endDate)}` : ""}
                           </TableCell>
                           <TableCell>
                             <Button

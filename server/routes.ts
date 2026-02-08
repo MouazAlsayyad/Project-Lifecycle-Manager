@@ -47,10 +47,14 @@ export async function registerRoutes(
 
   app.patch("/api/users/:id", async (req, res) => {
     try {
-      const result = await storage.updateUser(req.params.id, req.body);
+      const validated = insertUserSchema.partial().parse(req.body);
+      const result = await storage.updateUser(req.params.id, validated);
       const { password, ...sanitized } = result;
       res.json(sanitized);
     } catch (error: any) {
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ message: "Validation error", errors: error.errors });
+      }
       res.status(400).json({ message: error.message });
     }
   });

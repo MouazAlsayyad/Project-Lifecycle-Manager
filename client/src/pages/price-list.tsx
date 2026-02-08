@@ -6,6 +6,7 @@ import { Search, Plus, Pencil, Eye, Trash2, Check, Package, Clock, DollarSign } 
 import type { Item, Supplier, ItemSupplierPrice, PriceHistory } from "@shared/schema";
 import { insertItemSchema } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatDate } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -837,7 +838,7 @@ function PriceHistoryTab({ item }: { item: Item }) {
               </div>
               <div className="text-right space-y-1">
                 <p className="text-sm" data-testid={`text-history-date-${entry.id}`}>
-                  {entry.effectiveDate}
+                  {formatDate(entry.effectiveDate)}
                 </p>
                 {entry.changedBy && (
                   <p className="text-xs text-muted-foreground" data-testid={`text-history-changed-by-${entry.id}`}>
