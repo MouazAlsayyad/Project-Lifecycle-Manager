@@ -11,6 +11,7 @@ export const users = pgTable("users", {
   email: text("email"),
   role: text("role").default("viewer").notNull(),
   isActive: boolean("is_active").default(true),
+  clientId: varchar("client_id").references(() => clients.id),
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });

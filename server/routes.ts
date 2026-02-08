@@ -1,4 +1,4 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import {
@@ -18,13 +18,131 @@ import {
   insertCompanySettingsSchema,
 } from "@shared/schema";
 
+function requireAuth(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+  next();
+}
+
+function requireInternalUser(req: Request, res: Response, next: NextFunction) {
+  if (!req.session.userId) {
+    return res.status(401).json({ message: "Authentication required" });
+  }
+  if (req.session.role === "customer") {
+    return res.status(403).json({ message: "Access denied" });
+  }
+  next();
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
 
+  // Auth routes
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      if (!username || !password) {
+        return res.status(400).json({ message: "Username and password are required" });
+      }
+      const user = await storage.getUserByUsername(username);
+      if (!user || user.password !== password) {
+        return res.status(401).json({ message: "Invalid username or password" });
+      }
+      if (!user.isActive) {
+        return res.status(403).json({ message: "Account is deactivated" });
+      }
+      req.session.userId = user.id;
+      req.session.role = user.role;
+      req.session.clientId = user.clientId ?? null;
+      const { password: _, ...sanitized } = user;
+      res.json(sanitized);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Failed to logout" });
+      }
+      res.clearCookie("connect.sid");
+      res.json({ message: "Logged out" });
+    });
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ message: "Not authenticated" });
+    }
+    try {
+      const user = await storage.getUser(req.session.userId);
+      if (!user) {
+        req.session.destroy(() => {});
+        return res.status(401).json({ message: "User not found" });
+      }
+      const { password: _, ...sanitized } = user;
+      res.json(sanitized);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Customer-facing API routes (no financial data)
+  app.get("/api/customer/projects", requireAuth, async (req, res) => {
+    try {
+      if (req.session.role !== "customer" || !req.session.clientId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const allProjects = await storage.getProjects();
+      const customerProjects = allProjects
+        .filter((p) => p.clientId === req.session.clientId)
+        .map(({ totalBudget, actualSpent, ...rest }) => rest);
+      res.json(customerProjects);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/customer/projects/:id", requireAuth, async (req, res) => {
+    try {
+      if (req.session.role !== "customer" || !req.session.clientId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const projectId = req.params.id as string;
+      const project = await storage.getProject(projectId);
+      if (!project || project.clientId !== req.session.clientId) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      const { totalBudget, actualSpent, ...sanitized } = project;
+      res.json(sanitized);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/customer/projects/:id/milestones", requireAuth, async (req, res) => {
+    try {
+      if (req.session.role !== "customer" || !req.session.clientId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      const projectId = req.params.id as string;
+      const project = await storage.getProject(projectId);
+      if (!project || project.clientId !== req.session.clientId) {
+        return res.status(404).json({ message: "Project not found" });
+      }
+      const milestones = await storage.getProjectMilestones(projectId);
+      res.json(milestones);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Users
-  app.get("/api/users", async (_req, res) => {
+  app.get("/api/users", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getUsers();
       const sanitized = result.map(({ password, ...rest }) => rest);
@@ -34,7 +152,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/users", async (req, res) => {
+  app.post("/api/users", requireInternalUser, async (req, res) => {
     try {
       const data = insertUserSchema.parse(req.body);
       const result = await storage.createUser(data);
@@ -45,7 +163,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/users/:id", async (req, res) => {
+  app.patch("/api/users/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertUserSchema.partial().parse(req.body);
       const result = await storage.updateUser(req.params.id, validated);
@@ -59,7 +177,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/users/:id", async (req, res) => {
+  app.delete("/api/users/:id", requireInternalUser, async (req, res) => {
     try {
       await storage.deleteUser(req.params.id);
       res.status(204).send();
@@ -69,7 +187,7 @@ export async function registerRoutes(
   });
 
   // Clients
-  app.get("/api/clients", async (_req, res) => {
+  app.get("/api/clients", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getClients();
       res.json(result);
@@ -78,7 +196,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/clients/:id", async (req, res) => {
+  app.get("/api/clients/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getClient(req.params.id);
       if (!result) return res.status(404).json({ message: "Client not found" });
@@ -88,7 +206,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/clients", async (req, res) => {
+  app.post("/api/clients", requireInternalUser, async (req, res) => {
     try {
       const validated = insertClientSchema.parse(req.body);
       const result = await storage.createClient(validated);
@@ -101,7 +219,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/clients/:id", async (req, res) => {
+  app.patch("/api/clients/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertClientSchema.partial().parse(req.body);
       const result = await storage.updateClient(req.params.id, validated);
@@ -114,7 +232,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/clients/:id", async (req, res) => {
+  app.delete("/api/clients/:id", requireInternalUser, async (req, res) => {
     try {
       await storage.deleteClient(req.params.id);
       res.status(204).send();
@@ -124,7 +242,7 @@ export async function registerRoutes(
   });
 
   // Items
-  app.get("/api/items", async (_req, res) => {
+  app.get("/api/items", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getItems();
       res.json(result);
@@ -133,7 +251,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/items/:id", async (req, res) => {
+  app.get("/api/items/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getItem(req.params.id);
       if (!result) return res.status(404).json({ message: "Item not found" });
@@ -143,7 +261,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/items", async (req, res) => {
+  app.post("/api/items", requireInternalUser, async (req, res) => {
     try {
       const validated = insertItemSchema.parse(req.body);
       const result = await storage.createItem(validated);
@@ -156,7 +274,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/items/:id", async (req, res) => {
+  app.patch("/api/items/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertItemSchema.partial().parse(req.body);
       const result = await storage.updateItem(req.params.id, validated);
@@ -170,7 +288,7 @@ export async function registerRoutes(
   });
 
   // Item Supplier Prices (nested under items)
-  app.get("/api/items/:id/supplier-prices", async (req, res) => {
+  app.get("/api/items/:id/supplier-prices", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getItemSupplierPrices(req.params.id);
       res.json(result);
@@ -179,7 +297,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/items/:id/price-history", async (req, res) => {
+  app.get("/api/items/:id/price-history", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getPriceHistory(req.params.id);
       res.json(result);
@@ -189,7 +307,7 @@ export async function registerRoutes(
   });
 
   // Item Supplier Prices (standalone)
-  app.post("/api/item-supplier-prices", async (req, res) => {
+  app.post("/api/item-supplier-prices", requireInternalUser, async (req, res) => {
     try {
       const validated = insertItemSupplierPriceSchema.parse(req.body);
       const result = await storage.createItemSupplierPrice(validated);
@@ -202,7 +320,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/item-supplier-prices/:id", async (req, res) => {
+  app.patch("/api/item-supplier-prices/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertItemSupplierPriceSchema.partial().parse(req.body);
       const result = await storage.updateItemSupplierPrice(req.params.id, validated);
@@ -215,7 +333,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/item-supplier-prices/:id", async (req, res) => {
+  app.delete("/api/item-supplier-prices/:id", requireInternalUser, async (req, res) => {
     try {
       await storage.deleteItemSupplierPrice(req.params.id);
       res.status(204).send();
@@ -225,7 +343,7 @@ export async function registerRoutes(
   });
 
   // Price History
-  app.post("/api/price-history", async (req, res) => {
+  app.post("/api/price-history", requireInternalUser, async (req, res) => {
     try {
       const validated = insertPriceHistorySchema.parse(req.body);
       const result = await storage.createPriceHistory(validated);
@@ -239,7 +357,7 @@ export async function registerRoutes(
   });
 
   // Suppliers
-  app.get("/api/suppliers", async (_req, res) => {
+  app.get("/api/suppliers", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getSuppliers();
       res.json(result);
@@ -248,7 +366,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/suppliers/:id", async (req, res) => {
+  app.get("/api/suppliers/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getSupplier(req.params.id);
       if (!result) return res.status(404).json({ message: "Supplier not found" });
@@ -258,7 +376,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/suppliers", async (req, res) => {
+  app.post("/api/suppliers", requireInternalUser, async (req, res) => {
     try {
       const validated = insertSupplierSchema.parse(req.body);
       const result = await storage.createSupplier(validated);
@@ -271,7 +389,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/suppliers/:id", async (req, res) => {
+  app.patch("/api/suppliers/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertSupplierSchema.partial().parse(req.body);
       const result = await storage.updateSupplier(req.params.id, validated);
@@ -285,7 +403,7 @@ export async function registerRoutes(
   });
 
   // Deals
-  app.get("/api/deals", async (_req, res) => {
+  app.get("/api/deals", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getDeals();
       res.json(result);
@@ -294,7 +412,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/deals/:id", async (req, res) => {
+  app.get("/api/deals/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getDeal(req.params.id);
       if (!result) return res.status(404).json({ message: "Deal not found" });
@@ -304,7 +422,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/deals", async (req, res) => {
+  app.post("/api/deals", requireInternalUser, async (req, res) => {
     try {
       const validated = insertDealSchema.parse(req.body);
       const result = await storage.createDeal(validated);
@@ -317,7 +435,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/deals/:id", async (req, res) => {
+  app.patch("/api/deals/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertDealSchema.partial().parse(req.body);
       const result = await storage.updateDeal(req.params.id, validated);
@@ -331,7 +449,7 @@ export async function registerRoutes(
   });
 
   // Deal Items
-  app.get("/api/deals/:id/items", async (req, res) => {
+  app.get("/api/deals/:id/items", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getDealItems(req.params.id);
       res.json(result);
@@ -340,7 +458,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/deal-items", async (req, res) => {
+  app.post("/api/deal-items", requireInternalUser, async (req, res) => {
     try {
       const validated = insertDealItemSchema.parse(req.body);
       const result = await storage.createDealItem(validated);
@@ -353,7 +471,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/deal-items/:id", async (req, res) => {
+  app.delete("/api/deal-items/:id", requireInternalUser, async (req, res) => {
     try {
       await storage.deleteDealItem(req.params.id);
       res.status(204).send();
@@ -363,7 +481,7 @@ export async function registerRoutes(
   });
 
   // Deal Milestones
-  app.get("/api/deals/:id/milestones", async (req, res) => {
+  app.get("/api/deals/:id/milestones", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getDealMilestones(req.params.id);
       res.json(result);
@@ -372,7 +490,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/deal-milestones", async (req, res) => {
+  app.post("/api/deal-milestones", requireInternalUser, async (req, res) => {
     try {
       const validated = insertDealMilestoneSchema.parse(req.body);
       const result = await storage.createDealMilestone(validated);
@@ -385,7 +503,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/deal-milestones/:id", async (req, res) => {
+  app.patch("/api/deal-milestones/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertDealMilestoneSchema.partial().parse(req.body);
       const result = await storage.updateDealMilestone(req.params.id, validated);
@@ -398,7 +516,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/deal-milestones/:id", async (req, res) => {
+  app.delete("/api/deal-milestones/:id", requireInternalUser, async (req, res) => {
     try {
       await storage.deleteDealMilestone(req.params.id);
       res.status(204).send();
@@ -408,7 +526,7 @@ export async function registerRoutes(
   });
 
   // Deal Approve (special route)
-  app.post("/api/deals/:id/approve", async (req, res) => {
+  app.post("/api/deals/:id/approve", requireInternalUser, async (req, res) => {
     try {
       const dealId = req.params.id;
       const deal = await storage.getDeal(dealId);
@@ -478,7 +596,7 @@ export async function registerRoutes(
   });
 
   // Projects
-  app.get("/api/projects", async (_req, res) => {
+  app.get("/api/projects", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getProjects();
       res.json(result);
@@ -487,7 +605,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/projects/:id", async (req, res) => {
+  app.get("/api/projects/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getProject(req.params.id);
       if (!result) return res.status(404).json({ message: "Project not found" });
@@ -497,7 +615,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/projects", async (req, res) => {
+  app.post("/api/projects", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.createProject(req.body);
       res.status(201).json(result);
@@ -506,7 +624,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/projects/:id", async (req, res) => {
+  app.patch("/api/projects/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.updateProject(req.params.id, req.body);
       res.json(result);
@@ -516,7 +634,7 @@ export async function registerRoutes(
   });
 
   // Project Items
-  app.get("/api/projects/:id/items", async (req, res) => {
+  app.get("/api/projects/:id/items", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getProjectItems(req.params.id);
       res.json(result);
@@ -525,7 +643,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/project-items", async (req, res) => {
+  app.post("/api/project-items", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.createProjectItem(req.body);
       res.status(201).json(result);
@@ -534,7 +652,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/project-items/:id", async (req, res) => {
+  app.patch("/api/project-items/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.updateProjectItem(req.params.id, req.body);
       res.json(result);
@@ -544,7 +662,7 @@ export async function registerRoutes(
   });
 
   // Project Milestones
-  app.get("/api/projects/:id/milestones", async (req, res) => {
+  app.get("/api/projects/:id/milestones", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getProjectMilestones(req.params.id);
       res.json(result);
@@ -553,7 +671,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/project-milestones", async (req, res) => {
+  app.post("/api/project-milestones", requireInternalUser, async (req, res) => {
     try {
       const validated = insertProjectMilestoneSchema.parse(req.body);
       const result = await storage.createProjectMilestone(validated);
@@ -566,7 +684,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/project-milestones/:id", async (req, res) => {
+  app.patch("/api/project-milestones/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertProjectMilestoneSchema.partial().parse(req.body);
       const result = await storage.updateProjectMilestone(req.params.id, validated);
@@ -580,7 +698,7 @@ export async function registerRoutes(
   });
 
   // Project Allocations
-  app.get("/api/projects/:id/allocations", async (req, res) => {
+  app.get("/api/projects/:id/allocations", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getAllocations(req.params.id);
       res.json(result);
@@ -590,7 +708,7 @@ export async function registerRoutes(
   });
 
   // Employees
-  app.get("/api/employees", async (_req, res) => {
+  app.get("/api/employees", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getEmployees();
       res.json(result);
@@ -599,7 +717,7 @@ export async function registerRoutes(
     }
   });
 
-  app.get("/api/employees/:id", async (req, res) => {
+  app.get("/api/employees/:id", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getEmployee(req.params.id);
       if (!result) return res.status(404).json({ message: "Employee not found" });
@@ -609,7 +727,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/employees", async (req, res) => {
+  app.post("/api/employees", requireInternalUser, async (req, res) => {
     try {
       const validated = insertEmployeeSchema.parse(req.body);
       const result = await storage.createEmployee(validated);
@@ -622,7 +740,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/employees/:id", async (req, res) => {
+  app.patch("/api/employees/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertEmployeeSchema.partial().parse(req.body);
       const result = await storage.updateEmployee(req.params.id, validated);
@@ -636,7 +754,7 @@ export async function registerRoutes(
   });
 
   // Employee Allocations
-  app.get("/api/employees/:id/allocations", async (req, res) => {
+  app.get("/api/employees/:id/allocations", requireInternalUser, async (req, res) => {
     try {
       const result = await storage.getEmployeeAllocations(req.params.id);
       res.json(result);
@@ -646,7 +764,7 @@ export async function registerRoutes(
   });
 
   // Allocations
-  app.get("/api/allocations", async (req, res) => {
+  app.get("/api/allocations", requireInternalUser, async (req, res) => {
     try {
       const projectId = req.query.projectId as string | undefined;
       const result = await storage.getAllocations(projectId);
@@ -656,7 +774,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/allocations", async (req, res) => {
+  app.post("/api/allocations", requireInternalUser, async (req, res) => {
     try {
       const validated = insertAllocationSchema.parse(req.body);
       const result = await storage.createAllocation(validated);
@@ -669,7 +787,7 @@ export async function registerRoutes(
     }
   });
 
-  app.patch("/api/allocations/:id", async (req, res) => {
+  app.patch("/api/allocations/:id", requireInternalUser, async (req, res) => {
     try {
       const validated = insertAllocationSchema.partial().parse(req.body);
       const result = await storage.updateAllocation(req.params.id, validated);
@@ -682,7 +800,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete("/api/allocations/:id", async (req, res) => {
+  app.delete("/api/allocations/:id", requireInternalUser, async (req, res) => {
     try {
       await storage.deleteAllocation(req.params.id);
       res.status(204).send();
@@ -692,7 +810,7 @@ export async function registerRoutes(
   });
 
   // Activities
-  app.get("/api/activities", async (req, res) => {
+  app.get("/api/activities", requireInternalUser, async (req, res) => {
     try {
       const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
       const result = await storage.getActivities(limit);
@@ -702,7 +820,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/activities", async (req, res) => {
+  app.post("/api/activities", requireInternalUser, async (req, res) => {
     try {
       const validated = insertActivitySchema.parse(req.body);
       const result = await storage.createActivity(validated);
@@ -716,7 +834,7 @@ export async function registerRoutes(
   });
 
   // Company Settings
-  app.get("/api/company-settings", async (_req, res) => {
+  app.get("/api/company-settings", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getCompanySettings();
       res.json(result || {});
@@ -725,7 +843,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/company-settings", async (req, res) => {
+  app.post("/api/company-settings", requireInternalUser, async (req, res) => {
     try {
       const validated = insertCompanySettingsSchema.parse(req.body);
       const result = await storage.upsertCompanySettings(validated);
@@ -739,7 +857,7 @@ export async function registerRoutes(
   });
 
   // Dashboard Stats
-  app.get("/api/dashboard/stats", async (_req, res) => {
+  app.get("/api/dashboard/stats", requireInternalUser, async (_req, res) => {
     try {
       const result = await storage.getDashboardStats();
       res.json(result);
@@ -782,6 +900,11 @@ async function seedDatabase() {
     storage.createClient({ name: "Global Enterprises", contactPerson: "Sarah Wilson", email: "sarah@global.com", phone: "+971 4 555 2002", address: "789 Trade Center, Sharjah", trn: "TRN-100002" }),
     storage.createClient({ name: "Meridian Properties", contactPerson: "Ahmed Al-Rashid", email: "ahmed@meridian.ae", phone: "+971 4 555 2003", address: "101 Marina Walk, Dubai", trn: "TRN-100003" }),
     storage.createClient({ name: "Pinnacle Industries", contactPerson: "Lisa Chen", email: "lisa@pinnacle.com", phone: "+971 4 555 2004", address: "55 Industrial Zone, Ajman", trn: "TRN-100004" }),
+  ]);
+
+  await Promise.all([
+    storage.createUser({ username: "acme.client", password: "client123", name: "John Doe", email: "john@acme.com", role: "customer", clientId: acme.id }),
+    storage.createUser({ username: "global.client", password: "client123", name: "Sarah Wilson", email: "sarah@global.com", role: "customer", clientId: global.id }),
   ]);
 
   const [metroSteel, quickMix, buildMart, nationalMat] = await Promise.all([
